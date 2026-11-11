@@ -1,3 +1,5 @@
+use crate::WordApp;
+
 /// Platform services injected by the host. Files, the clipboard, animations and preferences
 /// reach the app through the framework's host, not through here.
 #[derive(Default)]
@@ -28,4 +30,13 @@ pub struct Services {
     pub templates_dir: Option<std::path::PathBuf>,
     /// Files the system asked the app to open, and files dropped on a window, read once per frame.
     pub intake: Option<craft::platform::open::FileIntake>,
+    /// The host's own strip right below the ribbon, across the window (Android draws its
+    /// document tabs there, for the documents its one window shows). Drawn with the app, so it
+    /// can show and run what the app does: a strip that switches or closes a document does so
+    /// with the app's commands (`view.switchWindows`, `file.close`). `None` (desktop, web):
+    /// nothing is drawn. DexWordCraft fork.
+    pub below_ribbon: Option<BelowRibbonFn>,
 }
+
+/// [`Services::below_ribbon`]: draws in the window's `Ui` after the ribbon.
+pub type BelowRibbonFn = Box<dyn Fn(&mut WordApp, &mut egui::Ui)>;

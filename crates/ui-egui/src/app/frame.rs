@@ -15,6 +15,16 @@ pub(crate) const STATUS_MS: f64 = 6000.0;
 const STATUS_LONG_MS: f64 = 20000.0;
 
 impl WordApp {
+    /// The host's strip below the ribbon ([`Services::below_ribbon`](crate::Services::below_ribbon)).
+    /// The hook is taken out while it draws, as it gets the app, and put back unless it set
+    /// another.
+    fn below_ribbon(&mut self, ui: &mut egui::Ui) {
+        if let Some(hook) = self.services.below_ribbon.take() {
+            hook(self, ui);
+            self.services.below_ribbon.get_or_insert(hook);
+        }
+    }
+
     /// A file that wouldn't open (#1103): log it, and say on the status bar which file and why,
     /// whatever handed it over (the command line, a macOS open event, a drop). Returns the message.
     pub fn report_open_failure(&mut self, path: &str, error: &str) -> String {
@@ -101,6 +111,12 @@ impl WordApp {
             .top(Slot::new("ribbon").size(SlotSize::Content), |ui, _cx, app: &mut WordApp| {
                 if !stale(app) {
                     *ribbon_out.borrow_mut() = Some(ribbon::show(app, ui));
+                }
+            })
+            // DexWordCraft fork: the host's strip right below the ribbon (Android's document tabs).
+            .top(Slot::new("belowRibbon").size(SlotSize::Content).visible(self.services.below_ribbon.is_some()), |ui, _cx, app: &mut WordApp| {
+                if !stale(app) {
+                    app.below_ribbon(ui);
                 }
             })
             // As tall as the bar: a failure's line under the message puts Install below the first line, and a slot of
