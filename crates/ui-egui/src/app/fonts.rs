@@ -1,7 +1,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::Arc;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(all(not(target_arch = "wasm32"), not(target_os = "android")))]
 use craft::ui::fonts::SystemCandidates;
 use craft::ui::fonts::{EmbeddedFace, I18nScripts, UiFonts};
 #[cfg(test)]
@@ -37,7 +37,7 @@ pub fn ui_fonts(lang: Lang) -> UiFonts<'static> {
 /// no Android ones (its catalog treats Android as a system without installed fonts), but Android
 /// keeps every system face directly in `/system/fonts`, with no fontconfig: its Noto families and
 /// the older CJK fallback. They are looked up there by file name, per script.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(target_os = "android", test))]
 mod android {
     use std::path::{Path, PathBuf};
 
